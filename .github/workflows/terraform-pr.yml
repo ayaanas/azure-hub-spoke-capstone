@@ -1,0 +1,53 @@
+name: Terraform PR
+'on':
+  pull_request:
+    branches:
+    - main
+permissions:
+  contents: read
+  id-token: write
+env:
+  ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: 'true'
+  ARM_USE_AZUREAD: 'true'
+  TF_IN_AUTOMATION: 'true'
+jobs:
+  terraform-checks:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      ARM_CLIENT_ID: ${{ vars.ARM_PLAN_CLIENT_ID }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+      with:
+        terraform_version: 1.10.5
+        terraform_wrapper: false
+    - name: Azure OIDC Login
+      uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+      with:
+        client-id: ${{ vars.ARM_PLAN_CLIENT_ID }}
+        tenant-id: ${{ vars.ARM_TENANT_ID }}
+        subscription-id: ${{ vars.ARM_SUBSCRIPTION_ID }}
+    - name: Terraform Format
+      run: terraform fmt -check -recursive
+    - name: Terraform Init
+      run: terraform init -input=false -lockfile=readonly -backend-config="resource_group_name=${{
+        vars.TF_STATE_RESOURCE_GROUP }}" -backend-config="storage_account_name=${{
+        vars.TF_STATE_STORAGE_ACCOUNT }}" -backend-config="container_name=${{ vars.TF_STATE_CONTAINER
+        }}"
+    - name: Terraform Validate
+      run: terraform validate
+    - name: Terraform Plan
+      run: terraform plan -input=false -lock-timeout=10m -var-file=environments/dev.tfvars
+        -out=deployment.tfplan > "$RUNNER_TEMP/plan.log"
+    - name: Plan Summary
+      run: 'terraform show -json deployment.tfplan | jq -r ''.resource_changes[]?
+        | select(.change.actions != ["no-op"]) | [.address, (.change.actions | join(",
+        "))] | join(" : ")'' >> "$GITHUB_STEP_SUMMARY"'
+    - name: Cleanup
+      if: always()
+      run: rm -f deployment.tfplan
