@@ -8,6 +8,11 @@ resource "azurerm_log_analytics_workspace" "hub" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "firewall" {
+  metric {
+    category = "AllMetrics"
+    enabled  = false
+  }
+
   name                           = "diag-firewall"
   target_resource_id             = azurerm_firewall.hub.id
   log_analytics_workspace_id     = azurerm_log_analytics_workspace.hub.id
