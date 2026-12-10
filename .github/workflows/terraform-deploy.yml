@@ -44,7 +44,7 @@ jobs:
     - name: Terraform Validate
       run: terraform validate
     - name: Terraform Plan
-      run: terraform plan -replace='module.spoke["spoke1"].azurerm_linux_virtual_machine.vm' -replace='module.spoke["spoke2"].azurerm_linux_virtual_machine.vm' -input=false -lock-timeout=10m -var-file=environments/dev.tfvars
+      run: terraform plan -input=false -lock-timeout=10m -var-file=environments/dev.tfvars
         -out=deployment.tfplan > "$RUNNER_TEMP/plan.log"
     - name: Plan Summary
       run: 'terraform show -json deployment.tfplan | jq -r ''.resource_changes[]?

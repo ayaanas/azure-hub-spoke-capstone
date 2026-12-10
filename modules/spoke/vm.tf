@@ -13,15 +13,16 @@ resource "azurerm_network_interface" "vm" {
 }
 
 resource "azurerm_linux_virtual_machine" "vm" {
-  name                            = "vm-${var.name}"
-  resource_group_name             = var.resource_group_name
-  location                        = var.location
-  size                            = var.vm_size
-  admin_username                  = var.admin_username
-  disable_password_authentication = true
-  provision_vm_agent              = true
-  network_interface_ids           = [azurerm_network_interface.vm.id]
-  tags                            = var.tags
+  name                              = "vm-${var.name}"
+  resource_group_name               = var.resource_group_name
+  location                          = var.location
+  size                              = var.vm_size
+  admin_username                    = var.admin_username
+  disable_password_authentication   = true
+  provision_vm_agent                = true
+  vm_agent_platform_updates_enabled = true
+  network_interface_ids             = [azurerm_network_interface.vm.id]
+  tags                              = var.tags
 
   admin_ssh_key {
     username   = var.admin_username
