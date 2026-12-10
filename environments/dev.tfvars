@@ -17,14 +17,14 @@ spokes = {
     address_space = "10.1.0.0/16"
     subnet_cidr   = "10.1.1.0/24"
     private_ip    = "10.1.1.4"
-    vm_size       = "Standard_B2als_v2"
+    vm_size       = "Standard_D2ls_v5"
   }
 
   spoke2 = {
     address_space = "10.2.0.0/16"
     subnet_cidr   = "10.2.1.0/24"
     private_ip    = "10.2.1.4"
-    vm_size       = "Standard_B2als_v2"
+    vm_size       = "Standard_D2ls_v5"
   }
 }
 
